@@ -1,0 +1,41 @@
+services:
+  apisix:
+    image: apache/apisix:${APISIX_IMAGE_TAG:-3.16.0-debian}
+    container_name: apisix-gateway-demo
+    restart: unless-stopped
+    environment:
+      APISIX_STAND_ALONE: "true"
+    volumes:
+      - ./apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+      - ./apisix/apisix.yaml:/usr/local/apisix/conf/apisix.yaml:ro
+    ports:
+      - "9080:9080"
+    depends_on:
+      - service-a-api
+      - service-b-api
+    networks:
+      - gateway-demo-net
+
+  service-a-api:
+    build:
+      context: ./services/service-a-api
+    container_name: service-a-api-demo
+    restart: unless-stopped
+    ports:
+      - "8001:8000"
+    networks:
+      - gateway-demo-net
+
+  service-b-api:
+    build:
+      context: ./services/service-b-api
+    container_name: service-b-api-demo
+    restart: unless-stopped
+    ports:
+      - "8002:8000"
+    networks:
+      - gateway-demo-net
+
+networks:
+  gateway-demo-net:
+    driver: bridge

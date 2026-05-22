@@ -1,0 +1,39 @@
+routes:
+  - id: service-a-route
+    name: service-a-route
+    uri: /service-a/*
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"]
+    plugins:
+      proxy-rewrite:
+        regex_uri: ["^/service-a/(.*)", "/$1"]
+      limit-count:
+        count: 3
+        time_window: 10
+        rejected_code: 429
+        rejected_msg: "Too many requests. Please try again later."
+        key: remote_addr
+        policy: local
+    upstream:
+      type: roundrobin
+      nodes:
+        "service-a-api:8000": 1
+
+  - id: service-b-route
+    name: service-b-route
+    uri: /service-b/*
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"]
+    plugins:
+      proxy-rewrite:
+        regex_uri: ["^/service-b/(.*)", "/$1"]
+      key-auth: {}
+    upstream:
+      type: roundrobin
+      nodes:
+        "service-b-api:8000": 1
+
+consumers:
+  - username: demo-user
+    plugins:
+      key-auth:
+        key: demo-key
+#END
